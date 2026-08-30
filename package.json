@@ -7,7 +7,8 @@
     "start": "electron . --no-sandbox",
     "build:win": "electron-builder --win",
     "build:linux": "electron-builder --linux",
-    "build:all": "electron-builder --win --linux"
+    "build:all": "electron-builder --win --linux",
+    "test": "node test/pruefen.js"
   },
   "author": "DukyNuky",
   "license": "MIT",

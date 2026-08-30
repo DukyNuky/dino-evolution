@@ -70,3 +70,39 @@ body {
   cursor: pointer;
 }
 #overlay button:hover { background: #9bf07f; }
+
+/* ---------- Evolutions-Auswahl ---------- */
+#evolution {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px; padding: 24px;
+  background: rgba(8, 16, 6, .92);
+  text-align: center;
+}
+#evolution.versteckt { display: none; }
+#evolution h2 { font-size: 34px; color: #ffe98a; letter-spacing: 1px; }
+#evolution .unter { font-size: 16px; opacity: .8; margin-bottom: 18px; }
+
+#evolution-karten { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+
+.karte {
+  width: 240px; padding: 18px;
+  background: #1e2a1a;
+  border: 3px solid #44603c;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s;
+  text-align: left;
+}
+.karte:hover { transform: translateY(-6px); border-color: #8ed96b; }
+.karte h3 { font-size: 20px; margin-bottom: 6px; color: #b6f09a; }
+.karte .text { font-size: 13px; line-height: 1.5; opacity: .85; min-height: 58px; }
+.karte ul { list-style: none; margin-top: 10px; font-size: 13px; line-height: 1.7; }
+.karte li b { color: #ffe98a; }
+
+.gut   { color: #8ef07a; font-weight: bold; }
+.boese { color: #ff5a4a; font-weight: bold; }
+
+.karte .hoch   { color: #8ef07a; }
+.karte .runter { color: #ff8a6a; }

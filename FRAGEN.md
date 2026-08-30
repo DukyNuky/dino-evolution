@@ -7,6 +7,8 @@ schreibt einfach nur dahinter, was **anders** sein soll. Alles ohne Antwort blei
 
 Antworten könnt ihr direkt in diese Datei schreiben oder mir einfach sagen.
 
+**✅ = schon beantwortet und eingebaut.**
+
 ---
 
 ## A – Das Wichtigste zuerst
@@ -41,29 +43,35 @@ Antworten könnt ihr direkt in diese Datei schreiben oder mir einfach sagen.
 > **Antwort:**
 
 **B2. Wie viele Evolutionsstufen soll es geben?**
-> *Aktuell:* 5 – Schlüpfling → Jungtier → Jäger → Raptor → T-Rex.
+> *Aktuell:* 4 Stufen bis zur Endform (Schlüpfling → … → Endform), auf drei Wegen verteilt.
+> Mehr Stufen = längere Runden.
 > **Antwort:**
 
-**B3. Soll man **entscheiden können**, wohin man sich entwickelt?**
+**B3. Soll man **entscheiden können**, wohin man sich entwickelt?** ✅
 - (a) Nein, eine feste Reihe (einfach)
-- (b) Ja, ein Baum: z.B. Pflanzenfresser (groß & stark) ODER Jäger (schnell & scharfe Zähne) ODER Flieger
-> *Aktuell:* (a). **Achtung:** (b) ist deutlich mehr Arbeit, macht das Spiel aber viel interessanter – gut als zweiter Schritt.
+- (b) Ja, ein Baum: Pflanzenfresser ODER Jäger ODER Flieger
+> **Antwort: (b) – ist gebaut.** Drei Wege mit je zwei Endformen, 13 Formen insgesamt.
+> Offene Folgefrage: Soll man den Weg **mitten im Spiel noch wechseln** können,
+> oder bleibt die Entscheidung endgültig? (Aktuell: endgültig.)
 > **Antwort:**
 
 **B4. Was macht den Dino stärker, außer Größe?**
 Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · besseres Sehen · länger ohne Fressen auskommen · schwimmen · klettern · brüllen (scheucht andere weg)
-> *Aktuell:* Nur größer + schneller.
+> *Aktuell:* Größe, Tempo, Bauchgröße, Panzer und Bissstärke – je nach gewähltem Weg.
+> Flieger sind zusätzlich immun gegen Sumpf und Lava.
 > **Antwort:**
 
 ---
 
 ## C – Die Welt
 
-**C1. Wie sieht die Welt aus?**
-- (a) Eine offene Wiese/Dschungel-Karte (wie jetzt)
+**C1. Wie sieht die Welt aus?** ✅
+- (a) Eine offene Wiese/Dschungel-Karte
 - (b) Mehrere Gebiete: Wald, Wüste, Sumpf, Vulkan – man wandert weiter
 - (c) Level für Level, jedes mit eigenem Ziel
-> *Aktuell:* (a) – eine Karte, ca. 2 Bildschirme groß.
+> **Antwort: (b) – ist gebaut.** Vier Gebiete auf einer großen Karte (4800×3600),
+> je weiter vom Wald weg, desto gefährlicher und lohnender.
+> Offene Folgefrage: Ist die Karte so **zu groß** (viel Laufen) oder genau richtig?
 > **Antwort:**
 
 **C2. Soll es Hindernisse geben, die den Weg blockieren?** (Felsen, Wasser, Bäume)
@@ -71,7 +79,7 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 > **Antwort:**
 
 **C3. Tag und Nacht? Wetter? Jahreszeiten?**
-> *Aktuell:* Nein, immer heller Tag.
+> *Aktuell:* Nein, immer heller Tag. (Die vier Gebiete sehen aber schon verschieden aus.)
 > **Antwort:**
 
 ---
@@ -83,6 +91,7 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 - (b) Du verlierst Energie und wirst weggeschleudert (mehrere Treffer möglich)
 - (c) Du verlierst eine Evolutionsstufe
 > *Aktuell:* (b) – 28 Energie Schaden, kurz unverwundbar, dann wieder normal.
+> Ein Panzer verringert den Schaden (Ankylosaurus schluckt 60 % davon).
 > **Antwort:**
 
 **D2. Soll man aktiv angreifen können (Taste zum Beißen), oder frisst man automatisch beim Berühren?**
@@ -102,7 +111,8 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 ## E – Fressen und Wachsen
 
 **E1. Was kann man alles fressen?**
-> *Aktuell:* Pflanzen (immer) und alle Dinos, die gleich groß oder kleiner sind.
+> *Aktuell:* Pflanzen (immer) und alle Dinos, die gleich stark oder schwächer sind.
+> Jäger-Formen fressen zusätzlich eine Stufe darüber, der Spinosaurus sogar zwei.
 > **Antwort:**
 
 **E2. Soll die Ernährung eine Rolle spielen?** (z.B. nur Fleisch → wird Raubsaurier; nur Pflanzen → wird Langhals)
@@ -125,7 +135,8 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 > **Antwort:**
 
 **F2. Wer spielt das am Ende – nur ihr, oder sollen es Freunde/Verwandte installieren können?**
-> *Warum das wichtig ist:* Wenn es weitergegeben wird, baue ich fertige Installer für Windows und Linux.
+> *Aktuell:* `npm run build:win` und `build:linux` erzeugen bereits fertige Dateien
+> (.exe bzw. .AppImage). Ungetestet, weil ich hier kein Windows habe.
 > **Antwort:**
 
 **F3. Zwei Spieler am selben PC (geteilte Tastatur)?**
@@ -155,20 +166,36 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 > *Aktuell:* (a) – so steht es auch im [Grafik-Auftrag](GRAFIK-AUFTRAG.md).
 > **Antwort:**
 
-**G3. Soll der Sohn selbst mitprogrammieren?**
-- (a) Nein, nur Ideen liefern und testen
-- (b) Ja, ein bisschen – dann baue ich einfache Stellen zum Herumprobieren ein und erkläre sie
-- (c) Ja, er will es richtig lernen – dann gehen wir langsamer und in kleinen Schritten vor
-> **Antwort:**
+**G3. Soll der Sohn selbst mitprogrammieren?** ✅
+> **Antwort: (a) – nur Ideen liefern und testen.** Ich schreibe den Code.
+> Falls sich das ändert: Die Werte in `EINSTELLUNGEN` (in [src/game.js](src/game.js))
+> sind bewusst so gebaut, dass man dort gefahrlos Zahlen verändern kann.
 
-**G4. Wie alt ist er?** (damit ich Schwierigkeit und Erklärungen passend wähle)
-> **Antwort:**
+**G4. Wie alt ist er?** ✅
+> **Antwort: 12–15.** Danach ist die Schwierigkeit ausgelegt: Sterben ist möglich,
+> der Evolutions-Baum darf ruhig komplex sein.
 
 ---
 
 ## H – Was als Nächstes?
 
-Was soll ich zuerst bauen, nachdem ihr den Prototyp ausprobiert habt?
-Bitte 1–3 Sachen nennen, z.B.:
-Sound · Speicherstand · größere Karte · Evolutions-Baum · Endgegner · Hindernisse · Gamepad · richtige Grafiken einbauen
+**Beantwortet:** ✅ Erst spielen & Balance · ✅ Größere Welt (beides erledigt bzw. dran).
+
+**Jetzt seid ihr dran:** Spielt eine Runde und sagt mir zu jedem Punkt kurz
+*zu leicht / genau richtig / zu schwer*:
+
+| Frage | Eure Antwort |
+|---|---|
+| Wie schnell sinkt die Energie? | |
+| Wie oft seid ihr gestorben? | |
+| Sind die Jäger zu schnell oder zu langsam? | |
+| Ist die Karte zu groß (zu viel Laufen)? | |
+| Sind genug andere Dinos unterwegs? | |
+| Dauert es zu lange bis zur ersten Evolution? | |
+| Ist das Vulkangebiet zu tödlich? | |
+| Welcher der drei Wege macht am meisten Spaß? | |
+
+**Und danach – was als Nächstes?**
+Sound · Speicherstand & Highscore · Endgegner · Hindernisse (Wasser, Felsen)
+· Gamepad · Weg mitten im Spiel wechseln · richtige Grafiken einbauen
 > **Antwort:**
