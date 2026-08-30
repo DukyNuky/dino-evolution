@@ -48,6 +48,7 @@ const BILDER_LISTE = {
   // --- Umgebung ---
   pflanze: 'pflanze.svg',
   fels:    'fels.svg',
+  fisch:   'fisch.svg',
 };
 
 // Hier landen die fertig geladenen Bilder: bilder.pflanze, bilder.fels, ...

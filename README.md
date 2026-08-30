@@ -3,7 +3,8 @@
 Ein Dino-Evolutionsspiel für **Windows und Linux**.
 Du startest als frisch geschlüpfter Mini-Dino, frisst dich durch die Urzeit
 und suchst dir deinen eigenen Weg nach oben: **Panzer-Riese, schneller Jäger
-oder Flugsaurier?**
+oder Flugsaurier?** Du musst Hunger *und* Durst im Blick behalten, es wird
+Nacht, und ab und zu regnet es Meteoriten.
 
 > Erstes Programmierprojekt – aktueller Stand: **spielbarer Prototyp**
 > mit Platzhalter-Grafiken.
@@ -29,6 +30,7 @@ npm start
 |---|---|
 | `W` `A` `S` `D` oder Pfeiltasten | bewegen |
 | `Shift` | sprinten (verbraucht extra Energie) |
+| `E` | **Spezialfähigkeit** – jeder Evolutionsweg hat seine eigene |
 | `Leertaste` / `Enter` | Spiel starten / neu starten |
 
 ---
@@ -39,7 +41,35 @@ npm start
 - Dinos mit einem **grünen Punkt** über dem Kopf sind **Beute**.
 - Dinos mit einem **roten `!`** sind stärker als du und **jagen dich** – lauf weg!
 - Deine **Energie** sinkt ständig. Fällt sie auf null, ist die Runde vorbei.
-- Die **Übersichtskarte** unten rechts zeigt, wo Gefahr lauert.
+- Dein **Durst** ebenfalls – geh ans Wasser, dort trinkst du automatisch.
+  Ist die Durstleiste leer, verlierst du zusätzlich Energie.
+- Die **Übersichtskarte** unten rechts zeigt Gewässer und wo Gefahr lauert.
+
+### Flüsse und Seen
+
+Über die Karte ziehen sich Flüsse und Seen – in jeder Runde neu gewürfelt.
+
+- **Die meisten Jäger gehen nicht ins Wasser.** Ein Fluss ist deshalb der beste
+  Fluchtweg, den du hast. Nur der **Kammjäger** folgt dir hinein.
+- Landdinos sind im Wasser **stark gebremst**. Der **Spinosaurus** schwimmt als
+  einziger normal schnell, **Flieger** schweben einfach darüber.
+- Im Wasser leben **Fische** – schnelles Futter, wenn du drankommst.
+
+### Tag, Nacht und Ereignisse
+
+Alle zweieinhalb Minuten wird es einmal Nacht. **Nachts entdecken dich die anderen
+Dinos später** – dafür sind die Jäger schneller unterwegs.
+
+Dazu passiert alle ein bis zwei Minuten etwas Besonderes:
+
+| Ereignis | Was passiert |
+|---|---|
+| **Herdenzug** | Eine Herde harmloser Dinos zieht an dir vorbei – jetzt zuschlagen! |
+| **Blütezeit** | Überall sprießen Pflanzen aus dem Boden. |
+| **Dürre** | Du wirst doppelt so schnell durstig, und Trinken bringt weniger. |
+| **Meteoritenschauer** | Rote Warnkreise am Boden – geh da weg, bevor es einschlägt. |
+
+![Meteoritenschauer](docs/bild_meteor.png)
 
 ### Die vier Gebiete
 
@@ -74,10 +104,20 @@ möglichen Endformen** – insgesamt gibt es **13 Formen** zu entdecken.
   Stego  Anky     T-Rex  Spino    Ptera  Quetzal
 ```
 
-- **Pflanzenfresser** – langsam, aber riesiger Bauch und dicker Panzer
-- **Jäger** – schnell, und beißt auch Dinos, die größer sind als er
-- **Flieger** – die höchste Geschwindigkeit, dafür wenig Ausdauer.
-  Ab dem Flugsaurier machen dir Sumpf und Lava nichts mehr aus.
+Jeder Weg spielt sich anders – nicht nur durch andere Zahlen, sondern durch
+eine **eigene Fähigkeit auf Taste `E`**:
+
+| Weg | Stärken | Fähigkeit `E` |
+|---|---|---|
+| **Pflanzenfresser** | riesiger Bauch, dicker Panzer, aber langsam | **Einigeln** – unverwundbar, dafür bewegungsunfähig |
+| **Jäger** | schnell, beißt auch Größeres | **Ansprung** – Satz nach vorn, reißt eine Stufe über dir |
+| **Flieger** | höchstes Tempo, wenig Ausdauer | **Aufstieg** – kurz in die Luft, nichts erreicht dich |
+
+Der **Schlüpfling** kann sich **verstecken**, bis er sich entschieden hat.
+
+Ab dem **Flugsaurier** machen dir Sumpf, Wasser und Lava nichts mehr aus.
+
+![Nachts](docs/bild_nacht.png)
 
 ---
 
@@ -103,6 +143,9 @@ dino-evolution/
 │   ├── assets.js        → Verzeichnis aller Bilddateien
 │   ├── evolution.js     → alle 13 Dino-Formen und ihr Stammbaum
 │   ├── welt.js          → Größe der Karte und die vier Gebiete
+│   ├── wasser.js        → Flüsse und Seen
+│   ├── faehigkeiten.js  → die Spezialfähigkeiten auf Taste E
+│   ├── ereignisse.js    → Tag/Nacht und die Zufallsereignisse
 │   └── game.js          → die eigentliche Spiellogik
 ├── assets/sprites/      → alle Grafiken (aktuell Platzhalter)
 ├── test/pruefen.js      → prüft die Spieldaten auf Fehler
@@ -117,6 +160,11 @@ dino-evolution/
 - **Eine Dino-Form stärker machen** oder eine neue erfinden:
   in [src/evolution.js](src/evolution.js).
 - **Ein Gebiet gefährlicher machen**: in [src/welt.js](src/welt.js).
+- **Eine Fähigkeit stärker machen** (Dauer, Abklingzeit):
+  in [src/faehigkeiten.js](src/faehigkeiten.js).
+- **Mehr oder weniger Wasser**: `WASSER` ganz oben in [src/wasser.js](src/wasser.js) –
+  `anzahlFluesse`, `anzahlSeen` und `flussBreite`.
+- **Wie oft ein Ereignis kommt**: in [src/ereignisse.js](src/ereignisse.js).
 
 Nach jeder Änderung an diesen drei Dateien:
 

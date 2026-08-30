@@ -4,7 +4,7 @@ Dieses Dokument ist ein **Auftrag an eine Bild-KI**. Es beschreibt alle Grafiken
 die das Spiel "Dino Evolution" braucht. Im Ordner `assets/sprites/` liegen aktuell
 einfache Platzhalter, die 1:1 ersetzt werden sollen.
 
-**Insgesamt 24 Bilder.** Sie lassen sich in vier Paketen abarbeiten (siehe unten).
+**Insgesamt 25 Bilder.** Sie lassen sich in vier Paketen abarbeiten (siehe unten).
 
 ---
 
@@ -88,12 +88,13 @@ kein starker Kontrast**, sonst entsteht ein störendes Gitter. Ansicht **von obe
 | `boden_sumpf.png` | Sumpf (zäh) | Dunkler, feuchter Schlammboden, ein paar Pfützen und Blasen. Graugrün. |
 | `boden_vulkan.png` | Vulkan (tödlich) | Dunkles Vulkangestein mit feinen glühenden Rissen. Schwarzbraun mit Orangeglut – **die Glut dezent halten**. |
 
-## Paket 4 – Umgebung (2 Bilder)
+## Paket 4 – Umgebung (3 Bilder)
 
 | Datei | Beschreibung |
 |---|---|
 | `pflanze.png` | Saftiger grüner Farnbusch mit ein paar roten Beeren. Das ist die Nahrung – muss appetitlich und **gut sichtbar** sein, auch klein auf dem Bildschirm. |
 | `fels.png` | Grauer runder Findling mit etwas Moos. Reine Deko. |
+| `fisch.png` | Kleiner Urzeitfisch von der Seite, kräftige Flossen, freundlich. Schwimmt in Flüssen und Seen und wird gefressen. Goldgelb-orange, damit er sich vom blauen Wasser abhebt. |
 
 ---
 
@@ -105,6 +106,10 @@ kein starker Kontrast**, sonst entsteht ein störendes Gitter. Ansicht **von obe
 - `symbol_energie.png`, `symbol_evolution.png` – Icons (128×128) für die Anzeige
 - `icon.png` – 512×512 Programmsymbol für die Windows-/Linux-App
 - Je 2–3 gebietstypische Pflanzen (Kaktus für die Wüste, Schilf für den Sumpf)
+- `wasser.png` – kachelbare Wasseroberfläche. **Achtung:** Flüsse und Seen werden
+  aktuell direkt gezeichnet und brauchen kein Bild. Nur nötig, wenn das Wasser
+  später eine echte Textur bekommen soll.
+- `seerose.png`, `schilf.png` – Deko für die Ufer
 
 ---
 

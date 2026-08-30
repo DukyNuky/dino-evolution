@@ -15,8 +15,24 @@
   <div id="hud">
     <div class="stufe" id="hud-stufe">Schlüpfling</div>
     <div class="balken"><div class="fuellung energie" id="hud-energie"></div><span>Energie</span></div>
+    <div class="balken"><div class="fuellung durst" id="hud-durst"></div><span>Durst</span></div>
     <div class="balken"><div class="fuellung ep" id="hud-ep"></div><span>Evolution</span></div>
-    <div class="zeit"><span id="hud-gebiet">Der Wald</span> · <span id="hud-zeit">0:00</span></div>
+    <div class="zeit">
+      <span id="hud-gebiet">Der Wald</span> ·
+      <span id="hud-tageszeit">Tag</span> ·
+      <span id="hud-zeit">0:00</span>
+    </div>
+    <div class="ereignis versteckt" id="hud-ereignis"></div>
+  </div>
+
+  <!-- Spezialfähigkeit, unten in der Mitte -->
+  <div id="faehigkeit" class="versteckt">
+    <div class="taste">E</div>
+    <div class="text">
+      <div class="fname" id="faehigkeit-name">Verstecken</div>
+      <div class="fkurz" id="faehigkeit-kurz">Ducken – Jäger übersehen dich</div>
+    </div>
+    <div class="ladebalken"><div id="faehigkeit-fuellung"></div></div>
   </div>
 
   <!-- Startbildschirm und Game Over -->
@@ -29,9 +45,12 @@
     <ul id="overlay-hilfe">
       <li><b>W A S D</b> oder <b>Pfeiltasten</b> – bewegen</li>
       <li><b>Shift</b> – sprinten (kostet Energie)</li>
+      <li><b>E</b> – Spezialfähigkeit (jeder Weg hat seine eigene)</li>
       <li>Grüne Pflanzen kannst du immer fressen</li>
       <li>Dinos mit <span class="gut">•</span> sind Beute, Dinos mit <span class="boese">!</span> jagen dich</li>
       <li>Vier Gebiete: <b>Wald</b> ist sicher, <b>Vulkan</b> tödlich – aber lohnend</li>
+      <li>Am <b>Wasser</b> trinkst du – und die meisten Jäger folgen dir nicht hinein</li>
+      <li>Es wird <b>Nacht</b>, und alle paar Minuten passiert etwas Besonderes</li>
     </ul>
     <button id="overlay-knopf">Spiel starten</button>
   </div>
@@ -46,6 +65,9 @@
   <script src="assets.js"></script>
   <script src="evolution.js"></script>
   <script src="welt.js"></script>
+  <script src="wasser.js"></script>
+  <script src="faehigkeiten.js"></script>
+  <script src="ereignisse.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

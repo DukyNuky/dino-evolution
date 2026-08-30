@@ -177,6 +177,55 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 
 ---
 
+## I – Wasser, Fähigkeiten, Tag und Nacht (neu)
+
+**I1. Wasser – wie soll es sich anfühlen?**
+> *Aktuell:* Flüsse und Seen, in jeder Runde neu gewürfelt (etwa 10 % der Karte).
+> Landdinos werden darin stark gebremst, die meisten Jäger gehen gar nicht erst
+> hinein – ein Fluss ist also ein Fluchtweg. Nur der Kammjäger folgt dir.
+> Der Spinosaurus schwimmt normal schnell, Flieger schweben darüber.
+> - Soll es **mehr oder weniger** Wasser geben?
+> - Soll man im tiefen Wasser irgendwann **ertrinken**, wenn man zu lange bleibt?
+>   (Sonst ist Wasser ein sicherer Dauerparkplatz.)
+> - Sollen **mehr Dinos schwimmen** können?
+> **Antwort:**
+
+**I2. Durst – gute Idee oder lästig?**
+> *Aktuell:* Zweite Leiste neben der Energie. Am Wasser trinkt man automatisch.
+> In der Wüste wird man doppelt so schnell durstig. Leere Leiste = Energieverlust.
+> **Antwort:**
+
+**I3. Die Fähigkeiten auf Taste `E` – fehlt eine?**
+> *Aktuell:* Verstecken (Schlüpfling) · Einigeln (Pflanzenfresser) ·
+> Ansprung (Jäger) · Aufstieg (Flieger).
+> Ideen für weitere: **Brüllen** (scheucht alles weg) · **Graben** (kurz untertauchen) ·
+> **Tarnen** (Farbe wechseln) · **Rudel rufen** (Artgenossen helfen dir).
+> **Antwort:**
+
+**I4. Nacht – zu dunkel, zu hell, zu lang?**
+> *Aktuell:* Ein kompletter Tag dauert 2,5 Minuten. Nachts sehen dich die anderen
+> Dinos später, die Jäger sind dafür 10 % schneller.
+> **Antwort:**
+
+**I5. Welche Ereignisse fehlen euch?**
+> *Aktuell:* Herdenzug · Blütezeit · Dürre · Meteoritenschauer.
+> Weitere Ideen: **Vulkanausbruch** · **Nebel** · **Erdbeben** ·
+> **Wanderung eines Riesendinos** · **Sonnenfinsternis** · **Hochwasser**
+> (Flüsse treten über die Ufer).
+> **Antwort:**
+
+**I6. Was fehlt euch spielerisch noch am meisten?**
+> Ideen, die noch nicht drin sind:
+> - **Nest und Eier** – beim Tod spielt man als eigener Nachwuchs weiter
+> - **Rudel** – Artgenossen schließen sich dir an und kämpfen mit
+> - **Alpha-Dinos** – seltene, benannte Gegner mit viel Beute
+> - **Aufgaben** – kleine Ziele wie "überlebe 2 Minuten im Vulkan"
+> - **Höhlen** – Verstecke, in denen man sicher schläft
+> - **Ernährung zählt** – wer nur Fleisch frisst, entwickelt sich anders
+> **Antwort:**
+
+---
+
 ## H – Was als Nächstes?
 
 **Beantwortet:** ✅ Erst spielen & Balance · ✅ Größere Welt (beides erledigt bzw. dran).
@@ -194,6 +243,11 @@ Zum Ankreuzen: schneller · mehr Ausdauer · Rüstung/Panzer · Biss/Angriff · 
 | Dauert es zu lange bis zur ersten Evolution? | |
 | Ist das Vulkangebiet zu tödlich? | |
 | Welcher der drei Wege macht am meisten Spaß? | |
+| Nervt der Durst, oder macht er es spannender? | |
+| Ist genug Wasser auf der Karte? | |
+| Ist die Nacht zu dunkel? | |
+| Kommen die Ereignisse zu oft / zu selten? | |
+| Ist die Fähigkeit auf `E` stark genug? | |
 
 **Und danach – was als Nächstes?**
 Sound · Speicherstand & Highscore · Endgegner · Hindernisse (Wasser, Felsen)

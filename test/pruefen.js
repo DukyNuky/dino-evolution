@@ -15,7 +15,7 @@ const wurzel = path.join(__dirname, '..');
 const umgebung = { console };
 vm.createContext(umgebung);
 
-for (const datei of ['assets.js', 'evolution.js', 'welt.js']) {
+for (const datei of ['assets.js', 'evolution.js', 'welt.js', 'faehigkeiten.js', 'ereignisse.js']) {
   vm.runInContext(fs.readFileSync(path.join(wurzel, 'src', datei), 'utf8'), umgebung, datei);
 }
 
@@ -29,6 +29,8 @@ const GEBIETE        = hole('GEBIETE');
 const BILDER_LISTE   = hole('BILDER_LISTE');
 const WELT           = hole('WELT');
 const STARTPUNKT     = hole('STARTPUNKT');
+const FAEHIGKEITEN   = hole('FAEHIGKEITEN');
+const EREIGNISSE     = hole('EREIGNISSE');
 
 const fehler = [];
 function pruefe(bedingung, text) { if (!bedingung) fehler.push(text); }
@@ -42,6 +44,9 @@ for (const [id, f] of Object.entries(FORMEN)) {
   pruefe(f.panzer >= 0 && f.panzer < 1, `${id}: panzer muss zwischen 0 und 1 liegen`);
   pruefe(Array.isArray(f.naechste), `${id}: naechste fehlt`);
   pruefe(BILDER_LISTE['dino_' + id] !== undefined, `${id}: kein Bild "dino_${id}" in BILDER_LISTE`);
+  pruefe(typeof f.schwimmt === 'boolean', `${id}: schwimmt fehlt oder ist kein true/false`);
+  pruefe(f.faehigkeit === null || FAEHIGKEITEN[f.faehigkeit] !== undefined,
+    `${id}: unbekannte Fähigkeit "${f.faehigkeit}"`);
 
   for (const naechste of f.naechste || []) {
     pruefe(FORMEN[naechste] !== undefined, `${id}: verweist auf unbekannte Form "${naechste}"`);
@@ -74,6 +79,13 @@ for (const art of KREATUR_FORMEN) {
   pruefe(KREATUREN[art] !== undefined, `KREATUR_FORMEN nennt "${art}", das es in KREATUREN nicht gibt`);
   pruefe(BILDER_LISTE[art] !== undefined, `${art}: kein Bild in BILDER_LISTE`);
 }
+for (const art of KREATUR_FORMEN) {
+  pruefe(typeof KREATUREN[art].meidetWasser === 'boolean',
+    `${art}: meidetWasser fehlt oder ist kein true/false`);
+}
+pruefe(KREATUR_FORMEN.some((art) => !KREATUREN[art].meidetWasser),
+  'Kein einziger Dino traut sich ins Wasser - dann wäre Wasser ein sicherer Dauerparkplatz');
+
 KREATUR_FORMEN.forEach((art, i) => {
   pruefe(KREATUREN[art].macht === i + 1,
     `${art}: sollte macht ${i + 1} haben (Reihenfolge in KREATUR_FORMEN), hat aber ${KREATUREN[art].macht}`);
@@ -92,6 +104,25 @@ pruefe(GEBIETE.wald.maxMacht <= 2, 'Der Wald ist das Startgebiet und sollte harm
 pruefe(STARTPUNKT.x > 0 && STARTPUNKT.x < WELT.breite &&
        STARTPUNKT.y > 0 && STARTPUNKT.y < WELT.hoehe, 'STARTPUNKT liegt außerhalb der Welt');
 
+/* --- Fähigkeiten --- */
+for (const [id, f] of Object.entries(FAEHIGKEITEN)) {
+  pruefe(f.dauer > 0, `Fähigkeit ${id}: dauer muss größer als 0 sein`);
+  pruefe(f.abklingzeit > 0, `Fähigkeit ${id}: abklingzeit muss größer als 0 sein`);
+  pruefe(typeof f.kurz === 'string' && f.kurz.length > 0,
+    `Fähigkeit ${id}: Kurzbeschreibung fehlt (wird im Spiel angezeigt)`);
+}
+// Jeder Evolutionsweg soll eine eigene Fähigkeit haben
+const benutzt = new Set(Object.values(FORMEN).map((f) => f.faehigkeit).filter(Boolean));
+for (const id of Object.keys(FAEHIGKEITEN)) {
+  pruefe(benutzt.has(id), `Fähigkeit ${id}: wird von keiner einzigen Form benutzt`);
+}
+
+/* --- Ereignisse --- */
+for (const [id, e] of Object.entries(EREIGNISSE)) {
+  pruefe(e.dauer > 0, `Ereignis ${id}: dauer muss größer als 0 sein`);
+  pruefe(typeof e.text === 'string' && e.text.length > 0, `Ereignis ${id}: Text fehlt`);
+}
+
 /* --- Liegen alle Bilddateien wirklich im Ordner? --- */
 for (const [name, datei] of Object.entries(BILDER_LISTE)) {
   const pfad = path.join(wurzel, 'assets', 'sprites', datei);
@@ -104,6 +135,7 @@ if (fehler.length === 0) {
   console.log(`  ${Object.keys(FORMEN).length} Dino-Formen (${endformen} Endformen)`);
   console.log(`  ${KREATUR_FORMEN.length} andere Dino-Arten`);
   console.log(`  ${Object.keys(GEBIETE).length} Gebiete`);
+  console.log(`  ${Object.keys(FAEHIGKEITEN).length} Fähigkeiten, ${Object.keys(EREIGNISSE).length} Ereignisse`);
   console.log(`  ${Object.keys(BILDER_LISTE).length} Bilder, alle vorhanden`);
 } else {
   console.log(`${fehler.length} Problem(e) gefunden:\n`);

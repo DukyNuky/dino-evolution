@@ -36,6 +36,20 @@ const EINSTELLUNGEN = {
   pflanzeEnergie: 10,
   pflanzeEp: 4,
 
+  // Durst: zweite Leiste neben der Energie. Läuft sie leer, verliert
+  // man zusätzlich Energie - deshalb muss man regelmäßig ans Wasser.
+  durstMax: 100,
+  durstProSekunde: 1.6,
+  trinkenProSekunde: 45,
+  schadenBeiDurst: 6,
+
+  anzahlFische: 80,
+  fischEnergie: 15,
+  fischEp: 7,
+  fischTempo: 70,
+
+  wasserBremse: 0.45,       // so langsam sind Landdinos im Wasser
+
   schadenDurchJaeger: 28,
   unverwundbarSekunden: 1.2,
 
@@ -50,7 +64,7 @@ const EINSTELLUNGEN = {
 const leinwand = document.getElementById('spielfeld');
 const ctx = leinwand.getContext('2d');
 
-let spieler, pflanzen, kreaturen, felsen;
+let spieler, pflanzen, kreaturen, felsen, fische;
 let spielLaeuft = false;
 let spielzeit = 0;
 let meldung = null;
@@ -67,8 +81,11 @@ function abstand(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 // Kurzzugriff auf die aktuelle Form des Spielers
 function form() { return FORMEN[spieler.form]; }
 
-// Wie stark der Spieler beim Fressen ist (Macht + Bissbonus)
-function fressMacht() { return form().macht + form().biss; }
+// Wie stark der Spieler beim Fressen ist. Der Ansprung des Jägers
+// zählt kurzzeitig eine Stufe extra.
+function fressMacht() {
+  return form().macht + form().biss + bissBonusDurchFaehigkeit(spieler);
+}
 
 function freiePosition(mindestAbstand) {
   for (let versuch = 0; versuch < 40; versuch++) {
@@ -89,6 +106,8 @@ function neueKreatur(mindestAbstand) {
     const p = { x: zufall(60, WELT.breite - 60), y: zufall(60, WELT.hoehe - 60) };
     const entfernung = spieler ? abstand(p, spieler) : Infinity;
     if (entfernung < mindestAbstand) continue;
+
+    if (istWasser(p.x, p.y)) continue;      // niemand startet mitten im See
 
     const gebiet = gebietAn(p.x, p.y);
     // Zweimal würfeln und den schwächeren nehmen: dadurch sind kleine
@@ -120,10 +139,22 @@ function neueKreatur(mindestAbstand) {
   };
 }
 
+// Fische leben im Wasser und schwimmen gemächlich umher.
+function neuerFisch() {
+  const p = zufallsPunktImWasser();
+  return {
+    x: p.x, y: p.y,
+    richtungX: zufall(-1, 1), richtungY: zufall(-1, 1),
+    rest: zufall(1, 3),
+    blickRichtung: 1,
+  };
+}
+
 // Pflanzen wachsen dort dichter, wo die Dichte des Gebiets hoch ist.
 function neuePflanze(mindestAbstand) {
   for (let versuch = 0; versuch < 25; versuch++) {
     const p = freiePosition(mindestAbstand);
+    if (istWasser(p.x, p.y)) continue;        // im See wächst nichts
     if (Math.random() < gebietAn(p.x, p.y).pflanzenDichte / 1.6) return p;
   }
   return freiePosition(mindestAbstand);
@@ -136,9 +167,16 @@ function spielStarten() {
     form: 'schluepfling',
     ep: 0,
     energie: FORMEN.schluepfling.maxEnergie,
+    durst: EINSTELLUNGEN.durstMax,
     blickRichtung: 1,
     unverwundbar: 0,
   };
+  faehigkeitZuruecksetzen(spieler);
+
+  // Flüsse und Seen werden jedes Mal neu gewürfelt - dadurch sieht
+  // die Karte in jeder Runde anders aus.
+  wasserErzeugen();
+  ereignisseZuruecksetzen();
 
   pflanzen = [];
   for (let i = 0; i < EINSTELLUNGEN.anzahlPflanzen; i++) pflanzen.push(neuePflanze(120));
@@ -149,8 +187,14 @@ function spielStarten() {
   felsen = [];
   for (let i = 0; i < EINSTELLUNGEN.anzahlFelsen; i++) {
     const p = freiePosition(200);
+    if (istWasser(p.x, p.y)) continue;       // keine Felsen mitten im See
     felsen.push({ x: p.x, y: p.y, groesse: zufall(50, 120) });
   }
+
+  fische = [];
+  for (let i = 0; i < EINSTELLUNGEN.anzahlFische; i++) fische.push(neuerFisch());
+
+  minikarteWasserBild = null;      // wird beim nächsten Zeichnen neu erstellt
 
   spielzeit = 0;
   meldung = null;
@@ -165,6 +209,13 @@ function spielStarten() {
 const tasten = {};
 window.addEventListener('keydown', (e) => {
   tasten[e.key.toLowerCase()] = true;
+
+  // Spezialfähigkeit auslösen
+  if (spielLaeuft && e.key.toLowerCase() === 'e') {
+    if (faehigkeitEinsetzen(spieler)) {
+      meldungZeigen(aktuelleFaehigkeit(spieler).name + '!', 1.0);
+    }
+  }
   const wartetAufEvolution = !evolutionFenster.classList.contains('versteckt');
   if (!spielLaeuft && !wartetAufEvolution && (e.key === ' ' || e.key === 'Enter')) {
     spielStarten();
@@ -192,21 +243,54 @@ function spielerAktualisieren(dt) {
   const laeuft = richtung.x !== 0 || richtung.y !== 0;
   const sprintet = (tasten['shift'] || tasten['shiftleft']) && spieler.energie > 5 && laeuft;
 
-  // Flieger lassen sich vom zähen Sumpfboden nicht bremsen
-  const gelaende = f.fliegt ? 1 : gebiet.tempoFaktor;
-  const tempo = f.tempo * gelaende * (sprintet ? EINSTELLUNGEN.sprintTempoFaktor : 1);
+  faehigkeitAktualisieren(spieler, dt);
+
+  // "Schweben" heißt: über allem drüber - als Flieger dauerhaft,
+  // beim Aufstieg für ein paar Sekunden.
+  const schwebt = f.fliegt || schwebtGerade(spieler);
+  const imWasser = istWasser(spieler.x, spieler.y);
+
+  // Wie sehr bremst der Untergrund?
+  let gelaende = 1;
+  if (!schwebt) {
+    if (imWasser) gelaende = f.schwimmt ? 1 : EINSTELLUNGEN.wasserBremse;
+    else gelaende = gebiet.tempoFaktor;
+  }
+
+  const tempo = f.tempo * gelaende
+              * (sprintet ? EINSTELLUNGEN.sprintTempoFaktor : 1)
+              * tempoFaktorDurchFaehigkeit(spieler);
 
   spieler.x = begrenzen(spieler.x + richtung.x * tempo * dt, 20, WELT.breite - 20);
   spieler.y = begrenzen(spieler.y + richtung.y * tempo * dt, 20, WELT.hoehe - 20);
   if (richtung.x !== 0) spieler.blickRichtung = richtung.x > 0 ? 1 : -1;
 
-  // Hunger, Hitze und Lava
+  /* --- Durst --- */
+  spieler.durst -= EINSTELLUNGEN.durstProSekunde * gebiet.hitzeFaktor * durstFaktor() * dt;
+
+  // Am oder im Wasser wird automatisch getrunken
+  const amWasser = wasserInDerNaehe(spieler.x, spieler.y, f.groesse / 2 + 26);
+  if (amWasser) {
+    spieler.durst += EINSTELLUNGEN.trinkenProSekunde * trinkFaktor() * dt;
+  }
+  spieler.durst = begrenzen(spieler.durst, 0, EINSTELLUNGEN.durstMax);
+
+  /* --- Energie --- */
   let verlust = EINSTELLUNGEN.energieVerlustProSekunde * gebiet.hitzeFaktor;
   if (sprintet) verlust += EINSTELLUNGEN.sprintVerlustProSekunde;
-  if (!f.fliegt) verlust += gebiet.lavaSchaden;
+  if (!schwebt) verlust += gebiet.lavaSchaden;
+  if (spieler.durst <= 0) verlust += EINSTELLUNGEN.schadenBeiDurst;   // verdurstet langsam
   spieler.energie -= verlust * dt;
 
   if (spieler.unverwundbar > 0) spieler.unverwundbar -= dt;
+
+  /* --- Meteoriteneinschlag --- */
+  const einschlag = meteoritenSchaden(spieler);
+  if (einschlag > 0 && !istGeschuetzt(spieler)) {
+    spieler.energie -= einschlag * (1 - f.panzer);
+    spieler.unverwundbar = EINSTELLUNGEN.unverwundbarSekunden;
+    meldungZeigen('Getroffen!', 1.0);
+  }
 
   // Hinweis beim Betreten eines neuen Gebiets
   if (gebiet !== letztesGebiet) {
@@ -217,9 +301,37 @@ function spielerAktualisieren(dt) {
   if (spieler.energie <= 0) spielVerloren();
 }
 
+// Fische schwimmen gemächlich im Wasser umher und bleiben darin.
+function fischeAktualisieren(dt) {
+  for (const fi of fische) {
+    fi.rest -= dt;
+    if (fi.rest <= 0) {
+      fi.richtungX = zufall(-1, 1);
+      fi.richtungY = zufall(-1, 1);
+      fi.rest = zufall(1, 3);
+    }
+
+    const neuX = fi.x + fi.richtungX * EINSTELLUNGEN.fischTempo * dt;
+    const neuY = fi.y + fi.richtungY * EINSTELLUNGEN.fischTempo * dt;
+
+    // Nur bewegen, solange es Wasser bleibt - sonst umdrehen
+    if (istWasser(neuX, neuY)) {
+      fi.x = neuX;
+      fi.y = neuY;
+      if (Math.abs(fi.richtungX) > 0.01) fi.blickRichtung = fi.richtungX > 0 ? 1 : -1;
+    } else {
+      fi.richtungX = -fi.richtungX;
+      fi.richtungY = -fi.richtungY;
+    }
+  }
+}
+
 function kreaturenAktualisieren(dt) {
   const meineMacht = fressMacht();
   const meinTempo = form().tempo;
+  // Nachts bemerken sie dich später, und wer sich versteckt, wird gar nicht gesehen
+  const reichweite = EINSTELLUNGEN.sichtweite * sichtweiteFaktor();
+  const unsichtbar = istVersteckt(spieler);
 
   for (const k of kreaturen) {
     const daten = KREATUREN[k.art];
@@ -228,12 +340,13 @@ function kreaturenAktualisieren(dt) {
 
     let zielX, zielY, tempo;
 
-    if (entfernung < EINSTELLUNGEN.sichtweite && entfernung > 0.1) {
+    if (!unsichtbar && entfernung < reichweite && entfernung > 0.1) {
       const vorzeichen = istBeute ? -1 : 1;   // fliehen oder jagen
       zielX = ((spieler.x - k.x) / entfernung) * vorzeichen;
       zielY = ((spieler.y - k.y) / entfernung) * vorzeichen;
-      tempo = meinTempo * (istBeute ? EINSTELLUNGEN.beuteFluchtTempo
-                                    : EINSTELLUNGEN.jaegerJagdTempo);
+      tempo = istBeute
+        ? meinTempo * EINSTELLUNGEN.beuteFluchtTempo
+        : meinTempo * EINSTELLUNGEN.jaegerJagdTempo * jaegerTempoFaktor();
     } else {
       k.schlenderRest -= dt;
       if (k.schlenderRest <= 0) {
@@ -246,8 +359,19 @@ function kreaturenAktualisieren(dt) {
       tempo = daten.tempo * 0.35;
     }
 
-    k.x = begrenzen(k.x + zielX * tempo * dt, 20, WELT.breite - 20);
-    k.y = begrenzen(k.y + zielY * tempo * dt, 20, WELT.hoehe - 20);
+    const neuX = begrenzen(k.x + zielX * tempo * dt, 20, WELT.breite - 20);
+    const neuY = begrenzen(k.y + zielY * tempo * dt, 20, WELT.hoehe - 20);
+
+    // Die meisten Dinos gehen nicht ins Wasser. Deshalb ist ein Fluss
+    // ein guter Fluchtweg - nur der Kammjäger folgt dir hinein.
+    if (daten.meidetWasser && istWasser(neuX, neuY)) {
+      k.schlenderX = -k.schlenderX;
+      k.schlenderY = -k.schlenderY;
+      continue;                       // bleibt am Ufer stehen
+    }
+
+    k.x = neuX;
+    k.y = neuY;
     if (Math.abs(zielX) > 0.01) k.blickRichtung = zielX > 0 ? 1 : -1;
   }
 }
@@ -267,6 +391,16 @@ function zusammenstoesse() {
     }
   }
 
+  // Fische fressen (nur erreichbar, wo Wasser ist)
+  for (let i = fische.length - 1; i >= 0; i--) {
+    if (abstand(fische[i], spieler) < meinRadius + 14) {
+      fische.splice(i, 1);
+      fische.push(neuerFisch());
+      energieGeben(EINSTELLUNGEN.fischEnergie);
+      epGeben(EINSTELLUNGEN.fischEp * gebiet.epBonus);
+    }
+  }
+
   // Andere Dinos
   const meineMacht = fressMacht();
   for (let i = 0; i < kreaturen.length; i++) {
@@ -278,7 +412,7 @@ function zusammenstoesse() {
       energieGeben(18 + daten.macht * 7);
       epGeben((8 + daten.macht * 9) * gebiet.epBonus);
       kreaturen[i] = neueKreatur(400);
-    } else if (spieler.unverwundbar <= 0) {
+    } else if (spieler.unverwundbar <= 0 && !istGeschuetzt(spieler)) {
       // Der Panzer fängt einen Teil des Schadens ab
       spieler.energie -= EINSTELLUNGEN.schadenDurchJaeger * (1 - f.panzer);
       spieler.unverwundbar = EINSTELLUNGEN.unverwundbarSekunden;
@@ -370,6 +504,48 @@ function formSetzen(id) {
   }
 }
 
+/* ---------- Was bei einem Ereignis passiert ---------- */
+
+// Wird von ereignisse.js aufgerufen, sobald ein Ereignis beginnt.
+function ereignisBeginnt(id, daten) {
+  meldungZeigen(daten.text, 3.5);
+  if (id === 'herdenzug') herdeAnlocken();
+  if (id === 'bluete') pflanzenSpriessen();
+}
+
+// Eine Herde harmloser Dinos zieht in deiner Nähe vorbei. Es werden
+// vorhandene Dinos versetzt, damit nicht immer mehr auf der Karte sind.
+function herdeAnlocken() {
+  const schwach = KREATUR_FORMEN[begrenzen(fressMacht() - 1, 0, KREATUR_FORMEN.length - 1)];
+
+  for (let i = 0; i < 26; i++) {
+    const winkel = zufall(0, Math.PI * 2);
+    const weite = zufall(240, 640);
+    const x = begrenzen(spieler.x + Math.cos(winkel) * weite, 40, WELT.breite - 40);
+    const y = begrenzen(spieler.y + Math.sin(winkel) * weite, 40, WELT.hoehe - 40);
+    if (istWasser(x, y)) continue;
+
+    kreaturen[ganzzahl(0, kreaturen.length - 1)] = {
+      x: x, y: y, art: schwach,
+      blickRichtung: 1,
+      schlenderX: zufall(-1, 1), schlenderY: zufall(-1, 1),
+      schlenderRest: zufall(1, 3),
+    };
+  }
+}
+
+// Rund um den Spieler wachsen auf einen Schlag viele Pflanzen nach.
+function pflanzenSpriessen() {
+  for (let i = 0; i < 110; i++) {
+    const winkel = zufall(0, Math.PI * 2);
+    const weite = zufall(80, 700);
+    const x = begrenzen(spieler.x + Math.cos(winkel) * weite, 40, WELT.breite - 40);
+    const y = begrenzen(spieler.y + Math.sin(winkel) * weite, 40, WELT.hoehe - 40);
+    if (istWasser(x, y)) continue;
+    pflanzen[ganzzahl(0, pflanzen.length - 1)] = { x: x, y: y };
+  }
+}
+
 function meldungZeigen(text, sekunden) {
   meldung = text;
   meldungZeit = sekunden;
@@ -454,6 +630,7 @@ function schattenMalen(f, groesse) {
 function weltMalen() {
   kameraAnlegen();
   bodenMalen();
+  wasserMalen(ctx, sichtbar, spielzeit);
 
   ctx.strokeStyle = 'rgba(0,0,0,.5)';
   ctx.lineWidth = 8;
@@ -464,6 +641,9 @@ function weltMalen() {
   }
   for (const p of pflanzen) {
     if (sichtbar(p.x, p.y, 60)) figurMalen('pflanze', p, 34, 1, '#5ec24a');
+  }
+  for (const fi of fische) {
+    if (sichtbar(fi.x, fi.y, 40)) figurMalen('fisch', fi, 26, fi.blickRichtung, '#e8c14a');
   }
 
   // Alle Figuren nach Tiefe sortieren: weiter unten = weiter vorn
@@ -483,6 +663,19 @@ function weltMalen() {
     }
 
     schattenMalen(fig, daten.groesse);
+
+    // Läuft gerade eine Fähigkeit? Dann leuchtet ein Ring um den Dino.
+    if (istSpieler && spieler.faehigkeitAktiv > 0) {
+      const f = aktuelleFaehigkeit(spieler);
+      ctx.strokeStyle = f.farbe;
+      ctx.globalAlpha = 0.5 + 0.4 * Math.sin(spielzeit * 12);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(fig.x, fig.y, daten.groesse * 0.7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
     const bildName = istSpieler ? 'dino_' + spieler.form : fig.art;
     figurMalen(bildName, fig, daten.groesse, fig.blickRichtung, daten.farbe);
 
@@ -501,7 +694,10 @@ function weltMalen() {
     }
   }
 
+  meteoritenMalen(ctx, sichtbar);
+
   kameraAufheben();
+  nachtSchleierMalen(ctx, leinwand.width, leinwand.height);
   minikarteMalen();
 
   if (meldung && meldungZeit > 0) {
@@ -511,6 +707,26 @@ function weltMalen() {
     ctx.fillText(meldung, leinwand.width / 2 + 3, leinwand.height * 0.28 + 3);
     ctx.fillStyle = '#ffe98a';
     ctx.fillText(meldung, leinwand.width / 2, leinwand.height * 0.28);
+  }
+}
+
+// Das Wasser der Übersichtskarte wird einmal pro Runde vorgezeichnet.
+// Es jedes Bild neu zu malen wäre bei hunderten Kreisen Verschwendung.
+let minikarteWasserBild = null;
+
+function minikarteWasserVorbereiten(breite, hoehe) {
+  minikarteWasserBild = document.createElement('canvas');
+  minikarteWasserBild.width = Math.ceil(breite);
+  minikarteWasserBild.height = Math.ceil(hoehe);
+  const mctx = minikarteWasserBild.getContext('2d');
+  const skalaX = breite / WELT.breite;
+  const skalaY = hoehe / WELT.hoehe;
+
+  mctx.fillStyle = WASSER.farbeTief;
+  for (const k of wasserKreise) {
+    mctx.beginPath();
+    mctx.arc(k.x * skalaX, k.y * skalaY, Math.max(0.8, k.r * skalaX), 0, Math.PI * 2);
+    mctx.fill();
   }
 }
 
@@ -531,6 +747,9 @@ function minikarteMalen() {
     ctx.fillRect(links + (rechts ? breite / 2 : 0), oben + (unten ? hoehe / 2 : 0),
                  breite / 2, hoehe / 2);
   }
+
+  if (!minikarteWasserBild) minikarteWasserVorbereiten(breite, hoehe);
+  ctx.drawImage(minikarteWasserBild, links, oben);
 
   ctx.strokeStyle = 'rgba(255,255,255,.35)';
   ctx.lineWidth = 2;
@@ -555,8 +774,16 @@ function minikarteMalen() {
 const hudStufe   = document.getElementById('hud-stufe');
 const hudEnergie = document.getElementById('hud-energie');
 const hudEp      = document.getElementById('hud-ep');
-const hudZeit    = document.getElementById('hud-zeit');
-const hudGebiet  = document.getElementById('hud-gebiet');
+const hudZeit      = document.getElementById('hud-zeit');
+const hudGebiet    = document.getElementById('hud-gebiet');
+const hudDurst     = document.getElementById('hud-durst');
+const hudTageszeit = document.getElementById('hud-tageszeit');
+const hudEreignis  = document.getElementById('hud-ereignis');
+
+const kastenFaehigkeit = document.getElementById('faehigkeit');
+const faehigkeitName   = document.getElementById('faehigkeit-name');
+const faehigkeitKurz   = document.getElementById('faehigkeit-kurz');
+const faehigkeitFuell  = document.getElementById('faehigkeit-fuellung');
 
 function hudAktualisieren() {
   const f = form();
@@ -564,6 +791,7 @@ function hudAktualisieren() {
   hudGebiet.textContent = gebietAn(spieler.x, spieler.y).name;
 
   hudEnergie.style.width = begrenzen(spieler.energie / f.maxEnergie, 0, 1) * 100 + '%';
+  hudDurst.style.width = begrenzen(spieler.durst / EINSTELLUNGEN.durstMax, 0, 1) * 100 + '%';
   hudEp.style.width = (f.epZiel === null)
     ? '100%'
     : begrenzen(spieler.ep / f.epZiel, 0, 1) * 100 + '%';
@@ -571,6 +799,35 @@ function hudAktualisieren() {
   const minuten = Math.floor(spielzeit / 60);
   const sekunden = Math.floor(spielzeit % 60);
   hudZeit.textContent = minuten + ':' + String(sekunden).padStart(2, '0');
+  hudTageszeit.textContent = tageszeitName();
+
+  const laufendes = ereignisName();
+  hudEreignis.textContent = laufendes || '';
+  hudEreignis.classList.toggle('versteckt', laufendes === null);
+
+  faehigkeitAnzeigen();
+}
+
+// Der Kasten unten in der Mitte: Name der Fähigkeit und wie weit
+// sie schon wieder aufgeladen ist.
+function faehigkeitAnzeigen() {
+  const f = aktuelleFaehigkeit(spieler);
+  if (!f) { kastenFaehigkeit.classList.add('versteckt'); return; }
+
+  kastenFaehigkeit.classList.remove('versteckt');
+  faehigkeitName.textContent = f.name;
+  faehigkeitKurz.textContent = f.kurz;
+
+  const aktiv = spieler.faehigkeitAktiv > 0;
+  const laedt = !aktiv && spieler.faehigkeitPause > 0;
+
+  kastenFaehigkeit.classList.toggle('aktiv', aktiv);
+  kastenFaehigkeit.classList.toggle('laedt', laedt);
+
+  let anteil = 1;
+  if (aktiv) anteil = spieler.faehigkeitAktiv / f.dauer;
+  else if (laedt) anteil = 1 - spieler.faehigkeitPause / (f.dauer + f.abklingzeit);
+  faehigkeitFuell.style.width = begrenzen(anteil, 0, 1) * 100 + '%';
 }
 
 /* ---------- Start- / Game-Over-Fenster ---------- */
@@ -610,8 +867,10 @@ function schleife(jetzt) {
   if (spielLaeuft) {
     spielzeit += dt;
     if (meldungZeit > 0) meldungZeit -= dt;
+    ereignisseAktualisieren(dt, spieler, ereignisBeginnt);
     spielerAktualisieren(dt);
     kreaturenAktualisieren(dt);
+    fischeAktualisieren(dt);
     zusammenstoesse();
     kameraFolgen(dt);
     hudAktualisieren();

@@ -106,3 +106,58 @@ body {
 
 .karte .hoch   { color: #8ef07a; }
 .karte .runter { color: #ff8a6a; }
+
+/* ---------- Durst, Ereignis, Fähigkeit ---------- */
+.fuellung.durst { background: linear-gradient(90deg, #3f7ee8, #5cc8e8); }
+
+#hud .ereignis {
+  margin-top: 8px;
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 13px; font-weight: bold;
+  background: rgba(0,0,0,.6);
+  border-left: 4px solid #ffe98a;
+  border-radius: 4px;
+}
+#hud .ereignis.versteckt { display: none; }
+
+#faehigkeit {
+  position: fixed;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  background: rgba(10, 18, 8, .78);
+  border: 2px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  pointer-events: none;
+}
+#faehigkeit.versteckt { display: none; }
+
+#faehigkeit .taste {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: bold;
+  background: #2c3d26;
+  border: 2px solid #7fd964;
+  border-radius: 6px;
+}
+#faehigkeit .fname { font-size: 15px; font-weight: bold; }
+#faehigkeit .fkurz { font-size: 12px; opacity: .75; }
+
+#faehigkeit .ladebalken {
+  width: 70px; height: 8px;
+  background: rgba(0,0,0,.55);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#faehigkeit .ladebalken > div {
+  height: 100%; width: 100%;
+  background: #7fd964;
+}
+/* Während der Abklingzeit wird alles gedämpft */
+#faehigkeit.laedt { opacity: .55; }
+#faehigkeit.laedt .taste { border-color: #6b6b63; }
+#faehigkeit.laedt .ladebalken > div { background: #9a9a90; }
+/* Läuft sie gerade, leuchtet der Kasten */
+#faehigkeit.aktiv { border-color: #ffe98a; }
