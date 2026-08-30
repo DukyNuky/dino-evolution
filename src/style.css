@@ -1,0 +1,72 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #12180f;
+  overflow: hidden;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+  color: #fff;
+  user-select: none;
+}
+
+#spielfeld { display: block; width: 100vw; height: 100vh; }
+
+/* ---------- Anzeige (HUD) ---------- */
+#hud {
+  position: fixed;
+  top: 16px; left: 16px;
+  width: 260px;
+  pointer-events: none;
+  text-shadow: 0 2px 4px rgba(0,0,0,.8);
+}
+#hud .stufe { font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+
+.balken {
+  position: relative;
+  height: 22px;
+  margin-bottom: 6px;
+  background: rgba(0,0,0,.55);
+  border: 2px solid rgba(255,255,255,.25);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.balken span {
+  position: absolute; inset: 0;
+  font-size: 12px; line-height: 18px; text-align: center;
+  letter-spacing: 1px;
+}
+.fuellung { height: 100%; width: 100%; transition: width .15s linear; }
+.fuellung.energie { background: linear-gradient(90deg, #e8543f, #f2c14e); }
+.fuellung.ep      { background: linear-gradient(90deg, #3f9ee8, #5ce8c0); }
+
+#hud .zeit { margin-top: 6px; font-size: 14px; opacity: .8; }
+
+/* ---------- Start- / Game-Over-Fenster ---------- */
+#overlay {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; padding: 24px;
+  background: rgba(10, 18, 8, .88);
+  text-align: center;
+}
+#overlay.versteckt { display: none; }
+#overlay h1 { font-size: 46px; color: #7fd964; letter-spacing: 2px; }
+#overlay p  { font-size: 17px; line-height: 1.6; max-width: 520px; }
+
+#overlay-hilfe {
+  list-style: none;
+  font-size: 15px; line-height: 1.9;
+  opacity: .85;
+}
+
+#overlay button {
+  margin-top: 10px;
+  padding: 14px 34px;
+  font-size: 19px; font-weight: bold;
+  font-family: inherit;
+  color: #12180f;
+  background: #7fd964;
+  border: none; border-radius: 8px;
+  cursor: pointer;
+}
+#overlay button:hover { background: #9bf07f; }

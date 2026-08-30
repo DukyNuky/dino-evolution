@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Dino Evolution</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="spielfeld"></canvas>
+
+  <!-- Anzeige oben links: Energie, Evolution, Zeit -->
+  <div id="hud">
+    <div class="stufe" id="hud-stufe">Schlüpfling</div>
+    <div class="balken"><div class="fuellung energie" id="hud-energie"></div><span>Energie</span></div>
+    <div class="balken"><div class="fuellung ep" id="hud-ep"></div><span>Evolution</span></div>
+    <div class="zeit" id="hud-zeit">0:00</div>
+  </div>
+
+  <!-- Startbildschirm und Game Over benutzen dasselbe Fenster -->
+  <div id="overlay">
+    <h1 id="overlay-titel">Dino Evolution</h1>
+    <p id="overlay-text">
+      Du bist ein frisch geschlüpfter Dino.<br>
+      Friss, überlebe und entwickle dich zum T-Rex.
+    </p>
+    <ul id="overlay-hilfe">
+      <li><b>W A S D</b> oder <b>Pfeiltasten</b> – bewegen</li>
+      <li><b>Shift</b> – sprinten (kostet Energie)</li>
+      <li>Grüne Pflanzen kannst du immer fressen</li>
+      <li>Dinos <b>deiner Stufe oder kleiner</b> sind Beute</li>
+      <li>Größere Dinos <b>jagen dich</b> – lauf weg!</li>
+    </ul>
+    <button id="overlay-knopf">Spiel starten</button>
+  </div>
+
+  <script src="assets.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

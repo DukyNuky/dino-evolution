@@ -1,0 +1,25 @@
+{
+  "name": "dino-evolution",
+  "version": "0.1.0",
+  "description": "Ein Dino-Evolutionsspiel",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder --win --linux"
+  },
+  "author": "DukyNuky",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "de.kraemersippe.dinoevolution",
+    "productName": "Dino Evolution",
+    "files": ["main.js", "src/**/*", "assets/**/*"],
+    "win": { "target": "portable" },
+    "linux": { "target": ["AppImage"], "category": "Game" }
+  }
+}
